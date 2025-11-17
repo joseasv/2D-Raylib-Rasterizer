@@ -188,14 +188,27 @@ static inline void DibujarLineaBresenham(
  */
 static inline void DibujarPoligonoContorno(
     Image& buffer_cpu,
-    const std::vector<VerticePantalla>& vertices,
-    float z, Color color,
+    const std::vector<Point>& vertices,
+    float z,
     std::vector<std::vector<float>>& depthBuffer)
 {
     for (size_t i = 0; i < vertices.size(); i++) {
-        Point p1 = vertices[i].p;
-        Point p2 = vertices[(i + 1) % vertices.size()].p;
+        Point p1 = vertices[i];
+        Point p2 = vertices[(i + 1) % vertices.size()];
 
-        DibujarLineaBresenham(buffer_cpu, depthBuffer, p1.x, p1.y, p2.x, p2.y, z, color);
+        DibujarLineaBresenham(buffer_cpu, depthBuffer, p1.x, p1.y, p2.x, p2.y, z, GREEN);
     }
+}
+
+static inline std::vector<Point> GenerarVerticesCirculo(float centroX, float centroY, float radio, int segmentos)
+{
+    std::vector<Point> vertices;
+    for (int i = 0; i < segmentos; i++) {
+        float angulo = (float)i / (float)segmentos * 2.0f * PI;
+        Point p;
+        p.x = (int)(centroX + cos(angulo) * radio);
+        p.y = (int)(centroY + sin(angulo) * radio);
+        vertices.push_back(p);
+    }
+    return vertices;
 }

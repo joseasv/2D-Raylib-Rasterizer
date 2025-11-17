@@ -24,12 +24,15 @@ public:
     glm::vec2 posicion;
     glm::vec2 escala;
     CirculoColision colision;
+
     bool activa;
 
 protected:
     // --- Datos de Renderizado (protegidos) ---
     std::vector<VerticeModelo> m_modeloVertices;
     std::vector<VerticePantalla> m_verticesPantalla;
+    std::vector<Point> verticesCirculo;
+    std::vector<Point> verticesCirculoPantalla;
     float m_z;
     Image m_textura;
     Color* m_pixelesTextura;
@@ -48,6 +51,8 @@ public:
         escala = { 1.0f, 1.0f };
         activa = true;
         colision.radio = radioColision;
+        verticesCirculo = GenerarVerticesCirculo(0, 0, radioColision, 8);
+        verticesCirculoPantalla.resize(verticesCirculo.size());
         m_verticesPantalla.resize(m_modeloVertices.size());
     }
 
@@ -72,6 +77,8 @@ public:
             m_textura,
             m_pixelesTextura,
             depthBuffer);
+
+        DibujarPoligonoContorno(buffer_cpu, verticesCirculoPantalla, m_z + 0.5f, depthBuffer);
     }
 
 protected:
@@ -97,8 +104,17 @@ protected:
                 { v_modelo.uv.x, v_modelo.uv.y }
             };
         }
+
+        for (size_t i = 0; i < verticesCirculo.size(); ++i) {
+            const auto& v_modelo = verticesCirculo[i];
+            glm::vec3 v_homogeneo = glm::vec3(v_modelo.x, v_modelo.y, 1.0f);
+            glm::vec3 v_transformado = M_modelo * v_homogeneo;
+            verticesCirculoPantalla[i] = { (int)std::round(v_transformado.x), (int)std::round(v_transformado.y) };
+        };
     }
-};
+}
+
+;
 
 /**
  * @brief Clase para el JUGADOR
